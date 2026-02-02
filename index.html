@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>採用面談コンパス Pro</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Icons (Lucide) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Custom Configuration for Tailwind -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+          },
+          colors: {
+            glass: "rgba(30, 41, 59, 0.7)",
+            glassBorder: "rgba(255, 255, 255, 0.1)",
+            accent: "#3b82f6",
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background: radial-gradient(circle at top left, #1e293b, #0f172a 60%, #020617);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+    /* Glass Effect Utility */
+    .glass-panel {
+      background: rgba(30, 41, 59, 0.6);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    .input-field {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.2s;
+    }
+    .input-field:focus {
+      outline: none;
+      border-color: #3b82f6;
+      background: rgba(15, 23, 42, 0.8);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 glass-panel border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <i data-lucide="compass" class="text-blue-400 w-6 h-6"></i>
+        <h1 class="text-lg font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-indigo-400">
+          採用面談コンパス Pro
+        </h1>
+      </div>
+      <div class="text-xs text-slate-400 hidden sm:block">
+        PDF解析 × 構造化面談アシスタント
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Left Column: Inputs & Setup (Sticky on Desktop) -->
+    <aside class="lg:col-span-4 space-y-4">
+      
+      <!-- Section 1: Upload & Context -->
+      <section class="glass-panel rounded-2xl p-5">
+        <h2 class="text-sm font-semibold text-blue-400 mb-4 flex items-center gap-2">
+          <i data-lucide="upload-cloud" class="w-4 h-4"></i> STEP 1: 候補者情報
+        </h2>
+        
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">レジュメ (PDF)</label>
+            <div class="relative">
+              <input id="pdfFile" type="file" accept="application/pdf" class="block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-blue-500/10 file:text-blue-400 hover:file:bg-blue-500/20 cursor-pointer"/>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">抽出テキスト (修正可)</label>
+            <textarea id="candidateText" rows="4" class="input-field w-full rounded-lg p-3 text-xs font-mono text-slate-300" placeholder="PDFから自動抽出、または貼り付け"></textarea>
+            <button id="btnExtract" class="mt-2 w-full py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs rounded-lg transition border border-white/5 flex items-center justify-center gap-2">
+              <i data-lucide="file-text" class="w-3 h-3"></i> PDFからテキスト抽出
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Requirements -->
+      <section class="glass-panel rounded-2xl p-5">
+        <h2 class="text-sm font-semibold text-blue-400 mb-4 flex items-center gap-2">
+          <i data-lucide="target" class="w-4 h-4"></i> STEP 2: 募集要件
+        </h2>
+
+        <div class="space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">職種名</label>
+              <input id="roleName" type="text" class="input-field w-full rounded-lg p-2 text-sm text-white" placeholder="例）Web営業">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">時間 (分)</label>
+              <input id="interviewMinutes" type="number" value="45" class="input-field w-full rounded-lg p-2 text-sm text-white">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">重視するポイント</label>
+            <select id="focusMode" class="input-field w-full rounded-lg p-2 text-sm text-slate-200">
+              <option value="both">バランス（スキル＆カルチャー）</option>
+              <option value="fit">カルチャー・価値観重視</option>
+              <option value="skill">実務スキル・経験重視</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">必須条件 / 歓迎条件</label>
+            <textarea id="requirements" rows="3" class="input-field w-full rounded-lg p-3 text-sm text-slate-200" placeholder="Must: 営業3年以上&#10;Want: チームリーダー経験"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">自社のValue (3〜6個)</label>
+            <textarea id="companyValues" rows="3" class="input-field w-full rounded-lg p-3 text-sm text-slate-200" placeholder="・顧客の成功を第一に&#10;・スピードは質を生む"></textarea>
+          </div>
+
+          <button id="btnGenerate" class="w-full py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold rounded-xl shadow-lg shadow-blue-500/20 transition transform active:scale-[0.98] flex items-center justify-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i> 面談ガイドを生成
+          </button>
+        </div>
+      </section>
+    </aside>
+
+
+    <!-- Right Column: Execution & Evaluation -->
+    <main class="lg:col-span-8 space-y-6">
+
+      <!-- KPI Stats -->
+      <div class="grid grid-cols-3 gap-4">
+        <div class="glass-panel p-4 rounded-xl flex flex-col items-center justify-center text-center">
+          <span class="text-xs text-slate-400">生成された質問</span>
+          <span id="kpiQuestions" class="text-2xl font-bold text-white mt-1">0</span>
+        </div>
+        <div class="glass-panel p-4 rounded-xl flex flex-col items-center justify-center text-center">
+          <span class="text-xs text-slate-400">タイムキープ</span>
+          <div class="flex items-baseline gap-1 mt-1">
+            <span id="kpiTime" class="text-2xl font-bold text-blue-400">45</span>
+            <span class="text-xs text-blue-400/70">min</span>
+          </div>
+        </div>
+        <div class="glass-panel p-4 rounded-xl flex flex-col items-center justify-center text-center">
+          <span class="text-xs text-slate-400">確認リスク</span>
+          <span id="kpiRisks" class="text-2xl font-bold text-amber-400 mt-1">0</span>
+        </div>
+      </div>
+
+      <!-- Generated Guide -->
+      <section class="glass-panel rounded-2xl overflow-hidden">
+        <div class="bg-white/5 px-6 py-4 border-b border-white/5 flex items-center justify-between">
+          <h2 class="text-base font-semibold text-white flex items-center gap-2">
+            <i data-lucide="book-open" class="w-5 h-5 text-emerald-400"></i> 面談台本・ガイド
+          </h2>
+          <span class="text-xs px-2 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">面談中に使用</span>
+        </div>
+        
+        <div class="p-6 space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label class="flex items-center gap-2 text-xs font-bold text-slate-300 mb-2">
+                <i data-lucide="clock" class="w-3 h-3"></i> 進行アジェンダ
+              </label>
+              <textarea id="agenda" rows="5" readonly class="input-field w-full rounded-xl p-4 text-sm leading-relaxed text-slate-300 resize-none" placeholder="生成ボタンを押すとここに表示されます"></textarea>
+            </div>
+            <div>
+              <label class="flex items-center gap-2 text-xs font-bold text-amber-400 mb-2">
+                <i data-lucide="alert-triangle" class="w-3 h-3"></i> 要注意・確認ポイント
+              </label>
+              <textarea id="risks" rows="5" readonly class="input-field w-full rounded-xl p-4 text-sm leading-relaxed text-amber-100/80 bg-amber-900/10 border-amber-500/20 resize-none" placeholder="リスクや曖昧な点がここに表示されます"></textarea>
+            </div>
+          </div>
+
+          <div>
+            <label class="flex items-center gap-2 text-xs font-bold text-blue-300 mb-2">
+              <i data-lucide="message-circle" class="w-3 h-3"></i> 質問スクリプト（コピペOK）
+            </label>
+            <textarea id="questions" rows="12" readonly class="input-field w-full rounded-xl p-4 text-base leading-7 text-slate-100 font-sans" placeholder="PDFの内容に基づいた具体的な深掘り質問がここに生成されます..."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scoring & Summary -->
+      <section class="glass-panel rounded-2xl overflow-hidden">
+        <div class="bg-white/5 px-6 py-4 border-b border-white/5 flex items-center justify-between">
+          <h2 class="text-base font-semibold text-white flex items-center gap-2">
+            <i data-lucide="clipboard-check" class="w-5 h-5 text-purple-400"></i> 評価・メモ
+          </h2>
+          <span class="text-xs px-2 py-1 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20">チーム共有用</span>
+        </div>
+
+        <div class="p-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 mb-6" id="scoreGridContainer">
+            <!-- Dynamic Score Items will be injected here -->
+          </div>
+
+          <div class="mb-6">
+            <label class="block text-xs font-medium text-slate-400 mb-2">面談メモ（事実と感想）</label>
+            <textarea id="memo" rows="4" class="input-field w-full rounded-xl p-4 text-sm text-white" placeholder="・転職理由は納得感あり&#10;・スキルの再現性について、具体的な数字が出てこなかった点が懸念"></textarea>
+          </div>
+
+          <div class="flex items-center gap-3 mb-6">
+            <button id="btnSummary" class="px-5 py-2.5 bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium rounded-lg transition border border-white/10">
+              評価サマリー作成
+            </button>
+            <button id="btnExport" class="px-5 py-2.5 bg-transparent hover:bg-white/5 text-slate-300 text-sm font-medium rounded-lg transition border border-slate-600">
+              保存用テキスト出力
+            </button>
+            <button id="btnReset" class="ml-auto text-xs text-slate-500 hover:text-slate-300 underline">
+              全入力をリセット
+            </button>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-2">最終出力プレビュー</label>
+            <textarea id="summary" rows="6" readonly class="input-field w-full rounded-xl p-4 text-sm leading-relaxed text-slate-300 bg-black/20" placeholder="サマリー作成ボタンを押すと、共有用のテキストが生成されます"></textarea>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast / Status Bar -->
+  <div id="statusToast" class="fixed bottom-6 right-6 px-4 py-3 bg-slate-800 border border-slate-700 text-white text-sm rounded-lg shadow-2xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+    <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+    <span id="statusText">Ready</span>
+  </div>
+
+  <!-- PDF.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  
+  <script>
+    // Initialize Icons
+    lucide.createIcons();
+
+    // PDF.js Worker Setup
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    // Utility & State
+    const el = (id) => document.getElementById(id);
+    const showToast = (msg, type='info') => {
+      const toast = el('statusToast');
+      const text = el('statusText');
+      text.textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    };
+
+    // Configuration
+    const DEFAULT_AXES = [
+      {key:"skill", name:"スキル適合", hint:"Must要件 / 再現性"},
+      {key:"fit", name:"カルチャー適合", hint:"Value体現 / チーム相性"},
+      {key:"growth", name:"学習・成長意欲", hint:"改善サイクル / 素直さ"},
+      {key:"comm", name:"対人・論理力", hint:"結論ファースト / 傾聴"},
+      {key:"owner", name:"主体性・自走力", hint:"自分事として捉えるか"},
+      {key:"risk", name:"懸念のなさ", hint:"不安点がクリアか"}
+    ];
+
+    // --- UI Builders ---
+    function buildScoreGrid(){
+      const container = el("scoreGridContainer");
+      container.innerHTML = "";
+      DEFAULT_AXES.forEach(a => {
+        const div = document.createElement("div");
+        div.className = "flex items-center justify-between p-3 rounded-lg bg-white/5 border border-white/5 mb-2 hover:bg-white/10 transition";
+        div.innerHTML = `
+          <div>
+            <div class="text-sm font-semibold text-slate-200">${a.name}</div>
+            <div class="text-[10px] text-slate-400">${a.hint}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="number" id="score_${a.key}" min="1" max="5" value="3" 
+              class="w-12 text-center bg-slate-900 border border-slate-600 rounded text-white font-bold p-1 focus:border-blue-500 focus:outline-none">
+            <span class="text-xs text-slate-500">/5</span>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    // --- Logic Functions (Ported & Cleaned) ---
+    function safeTrim(s){ return (s||"").trim(); }
+    function splitLines(s){ return safeTrim(s).split(/\n+/).map(x=>x.trim()).filter(Boolean); }
+
+    function extractBullets(text){
+      const lines = splitLines(text);
+      const hit = [];
+      // Simple heuristic for resume bullet points
+      for(const ln of lines){
+        if(ln.length < 8) continue;
+        if(/[0-9]{4}|年|月|％|%|改善|売上|利益|工数|プロジェクト|担当|経験|実務|顧客|提案|開発|運用/.test(ln)){
+          hit.push(ln);
+        }
+        if(hit.length >= 12) break;
+      }
+      return hit;
+    }
+
+    function proposeAgenda(totalMin){
+      const t = Math.max(20, Math.min(120, Number(totalMin)||45));
+      const intro = Math.round(t*0.15);
+      const career = Math.round(t*0.35);
+      const fit = Math.round(t*0.25);
+      const qna = t - (intro + career + fit);
+      return [
+        `00-${intro}分: アイスブレイク・相互紹介`,
+        `${intro}-${intro+career}分: 経歴の深掘り（成果と再現性）`,
+        `${intro+career}-${intro+career+fit}分: 価値観・カルチャー適合`,
+        `${intro+career+fit}-${t}分: 逆質問・事務連絡`
+      ].join("\n");
+    }
+
+    function generateQuestions(){
+      const role = safeTrim(el("roleName").value) || "募集職種";
+      const focus = el("focusMode").value;
+      const values = splitLines(el("companyValues").value);
+      const req = safeTrim(el("requirements").value);
+      const ctext = safeTrim(el("candidateText").value);
+
+      const bullets = extractBullets(ctext);
+      const must = [];
+      const want = [];
+      let mode = "none";
+      splitLines(req).forEach(ln=>{
+        if(/Must|必須|マスト/i.test(ln)) mode = "must";
+        else if(/Want|歓迎|ウォント/i.test(ln)) mode = "want";
+        else{
+          if(mode==="must") must.push(ln.replace(/^[・-]/,"").trim());
+          if(mode==="want") want.push(ln.replace(/^[・-]/,"").trim());
+          // default fallback if no header
+          if(mode==="none") must.push(ln.replace(/^[・-]/,"").trim()); 
+        }
+      });
+
+      const qs = [];
+      qs.push(`【導入】\n・本日はありがとうございます。まず、今回の${role}への応募経緯や、今の転職活動の軸を教えていただけますか？`);
+
+      if(bullets.length){
+        qs.push(`\n【経歴深掘り】`);
+        bullets.slice(0,5).forEach((b,idx)=>{
+          qs.push(`・履歴書の「${b}」について、具体的な役割と、そこで出した一番の成果を教えてください。`);
+        });
+        qs.push(`・上記の成果を出す過程で、一番苦労した壁は何でしたか？どう乗り越えましたか？`);
+      } else {
+        qs.push(`\n【経歴深掘り】\n・直近のプロジェクトで、最も成果が出たと感じるものを1つ選び、STAR（状況・課題・行動・結果）で教えてください。`);
+      }
+
+      if(focus === "fit" || focus === "both"){
+        qs.push(`\n【カルチャー適合】`);
+        if(values.length){
+          values.slice(0,3).forEach(v => qs.push(`・当社の「${v}」という価値観に関連して、過去の経験で近しいエピソードはありますか？`));
+        } else {
+          qs.push(`・チームで働く上で、これだけは譲れないというルールや価値観はありますか？`);
+        }
+        qs.push(`・過去に上司や同僚と意見が対立した際、どのように解決しましたか？`);
+      }
+
+      if(focus === "skill" || focus === "both"){
+        qs.push(`\n【実務シミュレーション】\n・入社後最初の1ヶ月で成果を出すために、まず何に着手しますか？`);
+      }
+      
+      qs.push(`\n【締め】\n・最後に、私たちについて確認しておきたいことや不安な点はありますか？（逆質問）`);
+
+      return qs.join("\n");
+    }
+
+    function generateRisks(){
+      const req = safeTrim(el("requirements").value);
+      const ctext = safeTrim(el("candidateText").value);
+      const values = splitLines(el("companyValues").value);
+      
+      const risks = [];
+      if(!req) risks.push("⚠ 必須条件が未入力です。基準がブレる可能性があります。");
+      if(!values.length) risks.push("⚠ 価値観（Values）が未入力です。カルチャーマッチ判断が難しくなります。");
+      if(ctext && !/[0-9]/.test(ctext)) risks.push("⚠ 候補者テキストに数字が含まれていません。定性的な話に終始しないよう注意してください。");
+      
+      risks.push("・転職理由が「他責（環境のせい）」になっていないか");
+      risks.push("・「私たちは」ではなく「私は」という主語で行動が語られているか（主体性）");
+      risks.push("・希望年収や入社時期などの条件面に乖離がないか");
+      
+      return risks.join("\n");
+    }
+
+    // --- Event Listeners ---
+
+    // 1. Extract PDF
+    el("btnExtract").addEventListener("click", async () => {
+      const file = el("pdfFile").files?.[0];
+      if(!file) return showToast("PDFファイルを選択してください", "error");
+      
+      try {
+        showToast("PDFを解析中...");
+        const data = new Uint8Array(await file.arrayBuffer());
+        const pdf = await pdfjsLib.getDocument({data}).promise;
+        const maxPages = Math.min(pdf.numPages, 5);
+        let fullText = "";
+        
+        for(let i=1; i<=maxPages; i++){
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          const strings = content.items.map(it => it.str).filter(Boolean);
+          fullText += strings.join(" ") + "\n";
+        }
+        
+        el("candidateText").value = fullText.trim();
+        showToast("テキスト抽出完了！");
+      } catch(e) {
+        console.error(e);
+        showToast("抽出失敗。手動でコピペしてください。", "error");
+      }
+    });
+
+    // 2. Generate Guide
+    el("btnGenerate").addEventListener("click", () => {
+      const min = el("interviewMinutes").value;
+      
+      // Update KPIs
+      const qText = generateQuestions();
+      const rText = generateRisks();
+      
+      el("agenda").value = proposeAgenda(min);
+      el("questions").value = qText;
+      el("risks").value = rText;
+
+      const qCount = splitLines(qText).filter(x=>x.startsWith("・")).length;
+      el("kpiQuestions").textContent = qCount;
+      el("kpiTime").textContent = min;
+      el("kpiRisks").textContent = splitLines(rText).length;
+
+      showToast("面談ガイドを生成しました ✨");
+    });
+
+    // 3. Summary & Reset
+    el("btnSummary").addEventListener("click", () => {
+      const role = el("roleName").value || "候補者";
+      let sum = 0, count = 0;
+      const scores = DEFAULT_AXES.map(a => {
+        const v = Number(el("score_"+a.key).value);
+        sum += v; count++;
+        return `・${a.name}: ${v}/5`;
+      }).join("\n");
+      
+      const avg = (sum/count).toFixed(2);
+      const result = avg >= 4 ? "◎ 採用推奨" : avg >= 3 ? "○ 前向き検討" : "△ 見送り検討";
+      
+      const summaryText = [
+        `【面談評価サマリー】`,
+        `対象：${role}`,
+        `総合判定：${result} (Avg: ${avg})`,
+        ``,
+        `▼スコア詳細`,
+        scores,
+        ``,
+        `▼面談メモ`,
+        el("memo").value || "（なし）"
+      ].join("\n");
+
+      el("summary").value = summaryText;
+      showToast("サマリーを作成しました");
+    });
+
+    el("btnExport").addEventListener("click", () => {
+      const text = el("summary").value;
+      if(!text) return showToast("まずはサマリーを作成してください");
+      
+      const blob = new Blob([text], {type:"text/plain"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `interview_feedback_${new Date().toISOString().slice(0,10)}.txt`;
+      a.click();
+      showToast("テキストファイルを保存しました 📥");
+    });
+
+    el("btnReset").addEventListener("click", () => {
+      if(confirm("入力内容をすべてリセットしますか？")){
+        document.querySelectorAll("input, textarea").forEach(i => i.value = "");
+        el("interviewMinutes").value = "45";
+        el("kpiQuestions").textContent = "0";
+        el("kpiRisks").textContent = "0";
+        showToast("リセットしました");
+      }
+    });
+
+    // Init
+    buildScoreGrid();
+  </script>
+</body>
+</html>
